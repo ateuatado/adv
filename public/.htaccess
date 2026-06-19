@@ -1,0 +1,16 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Redireciona tudo que não seja arquivo ou pasta para o index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    # Se mod_rewrite não estiver disponível, exibe erro
+    ErrorDocument 404 /index.php
+</IfModule>
+
+# Desabilita listagem de diretórios
+Options -Indexes

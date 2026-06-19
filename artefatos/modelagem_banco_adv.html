@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADV — Modelagem do Banco de Dados</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --yellow:  #F5C518;
+      --navy:    #003087;
+      --navy-lt: #00429A;
+      --dark:    #0D1117;
+      --card:    #161B22;
+      --border:  #30363D;
+      --text:    #E6EDF3;
+      --muted:   #8B949E;
+      --green:   #3FB950;
+      --red:     #F85149;
+      --orange:  #D29922;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 13.5px;
+    }
+
+    /* ── COVER PAGE ─────────────────────────────── */
+    .cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 80px 72px;
+      background: linear-gradient(145deg, #001a4d 0%, #0D1117 60%);
+      border-bottom: 3px solid var(--yellow);
+      page-break-after: always;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover::before {
+      content: '';
+      position: absolute;
+      top: -120px; right: -120px;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,197,24,0.07) 0%, transparent 70%);
+    }
+
+    .cover .badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--yellow);
+      background: rgba(245,197,24,0.12);
+      border: 1px solid rgba(245,197,24,0.3);
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 32px;
+      display: inline-block;
+    }
+
+    .cover h1 {
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .cover h1 span { color: var(--yellow); }
+
+    .cover .subtitle {
+      font-size: 18px;
+      color: var(--muted);
+      font-weight: 300;
+      margin-bottom: 48px;
+    }
+
+    .cover .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 12px 40px;
+    }
+
+    .cover .meta-item label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .cover .meta-item span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .cover .logo-area {
+      position: absolute;
+      bottom: 48px; right: 72px;
+      text-align: right;
+    }
+
+    .cover .logo-area .logo-text {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--yellow);
+      letter-spacing: -0.5px;
+    }
+
+    .cover .logo-area .logo-sub {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* ── BODY LAYOUT ────────────────────────────── */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 56px 48px;
+    }
+
+    /* ── SECTION HEADERS ────────────────────────── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      margin-top: 48px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-num {
+      background: var(--yellow);
+      color: #000;
+      font-weight: 700;
+      font-size: 12px;
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--yellow);
+      margin: 28px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3::before {
+      content: '';
+      display: inline-block;
+      width: 3px; height: 14px;
+      background: var(--yellow);
+      border-radius: 2px;
+    }
+
+    p { margin-bottom: 14px; color: #C9D1D9; }
+
+    /* ── CALLOUT BOX ────────────────────────────── */
+    .callout {
+      background: rgba(245,197,24,0.07);
+      border-left: 3px solid var(--yellow);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-size: 13px;
+      color: #C9D1D9;
+    }
+
+    .callout.info {
+      background: rgba(0,48,135,0.3);
+      border-left-color: var(--navy-lt);
+    }
+
+    .callout.warn {
+      background: rgba(210,153,34,0.12);
+      border-left-color: var(--orange);
+    }
+
+    /* ── TABLES ─────────────────────────────────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 12.5px;
+    }
+
+    thead tr {
+      background: rgba(245,197,24,0.1);
+      border-bottom: 1px solid var(--yellow);
+    }
+
+    thead th {
+      text-align: left;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--yellow);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    tbody td {
+      padding: 9px 14px;
+      color: #C9D1D9;
+      vertical-align: top;
+    }
+
+    tbody td:first-child {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #7EE787;
+    }
+
+    /* ── CODE BLOCKS ────────────────────────────── */
+    .code-block {
+      background: #0D1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 16px 0;
+      overflow: hidden;
+    }
+
+    .code-header {
+      background: var(--card);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-header span {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .code-header .dots {
+      display: flex; gap: 6px;
+    }
+
+    .code-header .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-r { background: #FF5F57; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #28CA41; }
+
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      line-height: 1.65;
+      padding: 18px 20px;
+      overflow-x: auto;
+      color: #C9D1D9;
+    }
+
+    /* SQL syntax highlight */
+    .kw  { color: #FF7B72; }   /* keywords */
+    .ty  { color: #79C0FF; }   /* types */
+    .cm  { color: #6E7681; }   /* comments */
+    .st  { color: #A5D6FF; }   /* strings */
+    .nm  { color: #7EE787; }   /* field names */
+    .en  { color: #D2A8FF; }   /* enum values */
+
+    /* ── ER DIAGRAM ──────────────────────────────── */
+    .er-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.9;
+      color: #8B949E;
+      margin: 16px 0;
+    }
+
+    .er-box .ent { color: var(--yellow); font-weight: 600; }
+    .er-box .rel { color: #79C0FF; }
+    .er-box .ann { color: #6E7681; font-style: italic; }
+
+    /* ── RULES TABLE ─────────────────────────────── */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .rule-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .rule-card h4 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--yellow);
+      margin-bottom: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .rule-card p {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* ── MIGRATION PHASES ───────────────────────── */
+    .phases {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .phase {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      position: relative;
+    }
+
+    .phase::after {
+      content: '→';
+      position: absolute;
+      right: -12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--border);
+      font-size: 16px;
+    }
+
+    .phase:last-child::after { display: none; }
+
+    .phase .num {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--yellow);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .phase .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .phase .desc {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* ── STATUS BADGES ───────────────────────────── */
+    .badge-ok   { background: rgba(63,185,80,0.15);  color: #3FB950; border: 1px solid rgba(63,185,80,0.3);  padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .badge-warn { background: rgba(210,153,34,0.15); color: #D29922; border: 1px solid rgba(210,153,34,0.3); padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .badge-err  { background: rgba(248,81,73,0.15);  color: #F85149; border: 1px solid rgba(248,81,73,0.3);  padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+
+    /* ── FOOTER ──────────────────────────────────── */
+    .page-footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── PRINT ───────────────────────────────────── */
+    @media print {
+      body { background: #fff; color: #111; }
+      .cover { background: #001a4d; min-height: 0; padding: 60px 56px; }
+      .container { padding: 32px 40px; }
+      h2, h3 { color: #003087; }
+      .section-num { background: #F5C518; }
+      .code-block { border-color: #ddd; break-inside: avoid; }
+      .code-header { background: #f6f8fa; }
+      pre { color: #24292e; font-size: 10.5px; }
+      .kw { color: #d73a49; }
+      .ty { color: #005cc5; }
+      .cm { color: #6a737d; }
+      .nm { color: #22863a; }
+      table { break-inside: avoid; }
+      thead tr { background: #f6f8fa; }
+      .er-box { background: #f6f8fa; border-color: #ddd; color: #586069; }
+      .er-box .ent { color: #003087; }
+      .callout { background: #fffbdd; border-left-color: #F5C518; }
+      .rule-card { background: #f6f8fa; border-color: #ddd; break-inside: avoid; }
+      .phase { background: #f6f8fa; border-color: #ddd; }
+      p { color: #24292e; }
+      tbody td { color: #24292e; }
+      .section-header { border-bottom-color: #ddd; }
+      .page-footer { color: #586069; border-top-color: #ddd; }
+      .cover .subtitle { color: #8b949e; }
+      .cover .meta-item span { color: #fff; }
+      h3::before { background: #003087; }
+      h3 { color: #003087; }
+    }
+
+    @page {
+      margin: 18mm 18mm 18mm 18mm;
+      size: A4;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════ CAPA ══════════════════ -->
+<div class="cover">
+  <div class="badge">Documentação Técnica — Confidencial</div>
+  <h1><span>ADV</span> · Sistema de Gestão<br/>de Processos Jurídicos</h1>
+  <p class="subtitle">Modelagem do Banco de Dados — Versão 1.0</p>
+
+  <div class="meta-grid">
+    <div class="meta-item">
+      <label>Empresa</label>
+      <span>Empresa Brasileira de Correios e Telégrafos</span>
+    </div>
+    <div class="meta-item">
+      <label>Área</label>
+      <span>Jurídica — Gestão de Processos</span>
+    </div>
+    <div class="meta-item">
+      <label>Versão</label>
+      <span>1.0</span>
+    </div>
+    <div class="meta-item">
+      <label>Data</label>
+      <span>Junho de 2026</span>
+    </div>
+    <div class="meta-item">
+      <label>Tecnologia</label>
+      <span>PHP · CodeIgniter 4 · MySQL 8</span>
+    </div>
+    <div class="meta-item">
+      <label>Status</label>
+      <span><span class="badge-warn">Em Revisão</span></span>
+    </div>
+  </div>
+
+  <div class="logo-area">
+    <div class="logo-text">ADV</div>
+    <div class="logo-sub">Gestão Jurídica</div>
+  </div>
+</div>
+
+<!-- ══════════════════ CONTEÚDO ══════════════════ -->
+<div class="container">
+
+  <!-- 1. VISÃO GERAL -->
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <h2>Visão Geral do Modelo</h2>
+  </div>
+
+  <p>O banco de dados do sistema <strong>ADV</strong> é composto por <strong>11 tabelas relacionais</strong> organizadas em torno da entidade central <code>processos</code>. O modelo foi projetado para:</p>
+
+  <table>
+    <thead><tr><th>Princípio</th><th>Implementação</th></tr></thead>
+    <tbody>
+      <tr><td>rastreabilidade_total</td><td>Histórico imutável de todas as distribuições e movimentações</td></tr>
+      <tr><td>escalabilidade</td><td>Inicia em SP, estruturado para o Brasil inteiro</td></tr>
+      <tr><td>tolerancia_a_dados_ruins</td><td>Acolhe passivo desorganizado sem bloquear importação</td></tr>
+      <tr><td>auditabilidade</td><td>Toda ação sensível é registrada em <code>audit_log</code></td></tr>
+      <tr><td>integracao_cnj</td><td>Estrutura compatível com a API DataJud do CNJ</td></tr>
+    </tbody>
+  </table>
+
+  <div class="er-box">
+    <span class="ent">tribunais</span><br/>
+    &nbsp;&nbsp;&nbsp;│ (1:N)<br/>
+    &nbsp;&nbsp;&nbsp;└──▶ <span class="ent">processos</span> ◀──── <span class="ent">partes</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ (1:N)<br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├──▶ <span class="ent">movimentacoes</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├──▶ <span class="ent">prazos</span> ──────────▶ <span class="ent">advogados</span> ◀── <span class="ent">usuarios</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└──▶ <span class="ent">distribuicoes</span> ──▶ <span class="ent">advogados</span><br/>
+    <br/>
+    <span class="ent">regras_distribuicao</span> <span class="ann">(configuradas pelo gestor, aplicadas automaticamente)</span><br/>
+    <span class="ent">importacoes_log</span>&nbsp;&nbsp;&nbsp;&nbsp; <span class="ann">(registra operações em lote)</span><br/>
+    <span class="ent">audit_log</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="ann">(registra toda ação de usuário)</span>
+  </div>
+
+  <!-- 2. TABELAS -->
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <h2>Definição das Tabelas</h2>
+  </div>
+
+  <!-- 2.1 tribunais -->
+  <h3>2.1 &nbsp;tribunais</h3>
+  <p>Cadastro de todos os tribunais do Brasil. Permite escalar o sistema de SP para qualquer UF sem alteração de estrutura.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span>SQL · tribunais</span>
+    </div>
+    <pre><span class="kw">CREATE TABLE</span> <span class="nm">tribunais</span> (
+  <span class="nm">id</span>         <span class="ty">INT UNSIGNED</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+  <span class="nm">sigla</span>      <span class="ty">VARCHAR</span>(<span class="en">10</span>)  <span class="kw">NOT NULL UNIQUE</span>,  <span class="cm">-- ex: TJSP, TRT2, TRF3</span>
+  <span class="nm">nome</span>       <span class="ty">VARCHAR</span>(<span class="en">150</span>) <span class="kw">NOT NULL</span>,
+  <span class="nm">tipo</span>       <span class="ty">ENUM</span>(<span class="st">'estadual','federal','trabalho','eleitoral','militar'</span>) <span class="kw">NOT NULL</span>,
+  <span class="nm">uf</span>         <span class="ty">CHAR</span>(<span class="en">2</span>)      <span class="kw">NOT NULL</span>,
+  <span class="nm">ativo</span>      <span class="ty">TINYINT</span>(<span class="en">1</span>)   <span class="kw">NOT NULL DEFAULT</span> <span class="en">1</span>,
+  <span class="nm">created_at</span> <span class="ty">DATETIME</span>     <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+  <span class="nm">updated_at</span> <span class="ty">DATETIME</span>     <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP <span class="kw">ON UPDATE</span> CURRENT_TIMESTAMP
+);</pre>
+  </div>
+
+  <!-- 2.2 processos -->
+  <h3>2.2 &nbsp;processos</h3>
+  <p>Tabela central do sistema. Um registro por número de processo CNJ (único nacional). O campo <code>dados_raw_cnj</code> armazena o payload completo da API como segurança contra mudanças futuras no formato.</p>
+
+  <div class="callout warn">
+    Os campos <code>qualidade_dados</code> e <code>status = 'pendente_revisao'</code> permitem acolher registros incompletos do passivo sem bloquear a importação. Processos inconsistentes são enriquecidos progressivamente via API do CNJ.
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span>SQL · processos</span>
+    </div>
+    <pre><span class="kw">CREATE TABLE</span> <span class="nm">processos</span> (
+  <span class="nm">id</span>                       <span class="ty">BIGINT UNSIGNED</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+
+  <span class="cm">-- Identificação CNJ (formato: NNNNNNN-DD.AAAA.J.TT.OOOO)</span>
+  <span class="nm">numero_processo</span>          <span class="ty">VARCHAR</span>(<span class="en">25</span>)   <span class="kw">NOT NULL UNIQUE</span>,
+  <span class="nm">numero_processo_legado</span>   <span class="ty">VARCHAR</span>(<span class="en">50</span>)   <span class="kw">NULL</span>,  <span class="cm">-- número pré-CNJ (migração)</span>
+
+  <span class="cm">-- Tribunal e localização</span>
+  <span class="nm">tribunal_id</span>              <span class="ty">INT UNSIGNED</span>  <span class="kw">NOT NULL</span>,
+  <span class="nm">vara_orgao</span>               <span class="ty">VARCHAR</span>(<span class="en">200</span>)  <span class="kw">NULL</span>,
+  <span class="nm">comarca</span>                  <span class="ty">VARCHAR</span>(<span class="en">100</span>)  <span class="kw">NULL</span>,
+  <span class="nm">uf</span>                       <span class="ty">CHAR</span>(<span class="en">2</span>)       <span class="kw">NOT NULL DEFAULT</span> <span class="st">'SP'</span>,
+
+  <span class="cm">-- Classificação judicial</span>
+  <span class="nm">classe_judicial_codigo</span>   <span class="ty">VARCHAR</span>(<span class="en">10</span>)   <span class="kw">NULL</span>,
+  <span class="nm">classe_judicial</span>          <span class="ty">VARCHAR</span>(<span class="en">200</span>)  <span class="kw">NULL</span>,
+  <span class="nm">assunto_principal</span>        <span class="ty">VARCHAR</span>(<span class="en">200</span>)  <span class="kw">NULL</span>,
+  <span class="nm">assunto_codigo</span>           <span class="ty">VARCHAR</span>(<span class="en">10</span>)   <span class="kw">NULL</span>,
+  <span class="nm">valor_causa</span>              <span class="ty">DECIMAL</span>(<span class="en">15,2</span>) <span class="kw">NULL</span>,
+
+  <span class="cm">-- Datas</span>
+  <span class="nm">data_distribuicao</span>        <span class="ty">DATE</span>          <span class="kw">NULL</span>,
+  <span class="nm">data_ultima_movimentacao</span> <span class="ty">DATE</span>          <span class="kw">NULL</span>,
+  <span class="nm">data_ultima_sync_cnj</span>     <span class="ty">DATETIME</span>      <span class="kw">NULL</span>,
+
+  <span class="cm">-- Status e fase</span>
+  <span class="nm">fase_atual</span>               <span class="ty">VARCHAR</span>(<span class="en">100</span>)  <span class="kw">NULL</span>,
+  <span class="nm">status</span>                   <span class="ty">ENUM</span>(<span class="st">'ativo','suspenso','arquivado','encerrado','pendente_revisao'</span>)
+                           <span class="kw">NOT NULL DEFAULT</span> <span class="st">'ativo'</span>,
+
+  <span class="nm">dados_raw_cnj</span>            <span class="ty">JSON</span>          <span class="kw">NULL</span>,  <span class="cm">-- payload completo da API CNJ</span>
+  <span class="nm">observacoes</span>              <span class="ty">TEXT</span>          <span class="kw">NULL</span>,
+  <span class="nm">importado_planilha</span>       <span class="ty">TINYINT</span>(<span class="en">1</span>)    <span class="kw">NOT NULL DEFAULT</span> <span class="en">0</span>,
+  <span class="nm">qualidade_dados</span>          <span class="ty">ENUM</span>(<span class="st">'ok','incompleto','inconsistente'</span>) <span class="kw">NOT NULL DEFAULT</span> <span class="st">'ok'</span>,
+
+  <span class="nm">created_at</span>               <span class="ty">DATETIME</span>      <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+  <span class="nm">updated_at</span>               <span class="ty">DATETIME</span>      <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP <span class="kw">ON UPDATE</span> CURRENT_TIMESTAMP,
+
+  <span class="kw">FOREIGN KEY</span> (<span class="nm">tribunal_id</span>) <span class="kw">REFERENCES</span> <span class="nm">tribunais</span>(<span class="nm">id</span>),
+  <span class="kw">INDEX</span> <span class="nm">idx_numero_processo</span> (<span class="nm">numero_processo</span>),
+  <span class="kw">INDEX</span> <span class="nm">idx_status</span> (<span class="nm">status</span>),
+  <span class="kw">INDEX</span> <span class="nm">idx_uf</span> (<span class="nm">uf</span>),
+  <span class="kw">INDEX</span> <span class="nm">idx_data_sync</span> (<span class="nm">data_ultima_sync_cnj</span>)
+);</pre>
+  </div>
+
+  <!-- 2.3 movimentacoes -->
+  <h3>2.3 &nbsp;movimentacoes</h3>
+  <p>Histórico completo de andamentos processuais recebidos do CNJ. O campo <code>hash_movimentacao</code> (SHA-256) com UNIQUE KEY garante que nenhum andamento seja duplicado nas importações diárias.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span>SQL · movimentacoes</span>
+    </div>
+    <pre><span class="kw">CREATE TABLE</span> <span class="nm">movimentacoes</span> (
+  <span class="nm">id</span>                   <span class="ty">BIGINT UNSIGNED</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+  <span class="nm">processo_id</span>          <span class="ty">BIGINT UNSIGNED</span> <span class="kw">NOT NULL</span>,
+  <span class="nm">codigo_movimentacao</span>  <span class="ty">VARCHAR</span>(<span class="en">10</span>)   <span class="kw">NULL</span>,     <span class="cm">-- código tabela CNJ</span>
+  <span class="nm">tipo_movimentacao</span>    <span class="ty">VARCHAR</span>(<span class="en">200</span>)  <span class="kw">NOT NULL</span>,
+  <span class="nm">descricao</span>            <span class="ty">TEXT</span>          <span class="kw">NULL</span>,
+  <span class="nm">complemento</span>          <span class="ty">TEXT</span>          <span class="kw">NULL</span>,
+  <span class="nm">data_movimentacao</span>    <span class="ty">DATETIME</span>      <span class="kw">NOT NULL</span>,
+  <span class="nm">hash_movimentacao</span>    <span class="ty">VARCHAR</span>(<span class="en">64</span>)   <span class="kw">NULL</span>,     <span class="cm">-- SHA256, evita duplicatas</span>
+  <span class="nm">data_importacao</span>      <span class="ty">DATETIME</span>      <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+
+  <span class="kw">FOREIGN KEY</span> (<span class="nm">processo_id</span>) <span class="kw">REFERENCES</span> <span class="nm">processos</span>(<span class="nm">id</span>) <span class="kw">ON DELETE CASCADE</span>,
+  <span class="kw">INDEX</span> <span class="nm">idx_processo</span> (<span class="nm">processo_id</span>),
+  <span class="kw">INDEX</span> <span class="nm">idx_data_mov</span> (<span class="nm">data_movimentacao</span>),
+  <span class="kw">UNIQUE KEY</span> <span class="nm">uq_hash</span> (<span class="nm">hash_movimentacao</span>)
+);</pre>
+  </div>
+
+  <!-- 2.4 partes -->
+  <h3>2.4 &nbsp;partes</h3>
+  <p>Autores, réus e intervenientes do processo. O campo <code>e_correios</code> identifica rapidamente quando a empresa figura como parte.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span>SQL · partes</span>
+    </div>
+    <pre><span class="kw">CREATE TABLE</span> <span class="nm">partes</span> (
+  <span class="nm">id</span>          <span class="ty">BIGINT UNSIGNED</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+  <span class="nm">processo_id</span> <span class="ty">BIGINT UNSIGNED</span> <span class="kw">NOT NULL</span>,
+  <span class="nm">tipo</span>        <span class="ty">ENUM</span>(<span class="st">'autor','reu','interessado','terceiro','assistente'</span>) <span class="kw">NOT NULL</span>,
+  <span class="nm">nome</span>        <span class="ty">VARCHAR</span>(<span class="en">300</span>) <span class="kw">NOT NULL</span>,
+  <span class="nm">cpf_cnpj</span>    <span class="ty">VARCHAR</span>(<span class="en">20</span>)  <span class="kw">NULL</span>,
+  <span class="nm">polo</span>        <span class="ty">ENUM</span>(<span class="st">'ativo','passivo','neutro'</span>) <span class="kw">NOT NULL DEFAULT</span> <span class="st">'ativo'</span>,
+  <span class="nm">e_correios</span>  <span class="ty">TINYINT</span>(<span class="en">1</span>)   <span class="kw">NOT NULL DEFAULT</span> <span class="en">0</span>,
+  <span class="nm">created_at</span>  <span class="ty">DATETIME</span>     <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+
+  <span class="kw">FOREIGN KEY</span> (<span class="nm">processo_id</span>) <span class="kw">REFERENCES</span> <span class="nm">processos</span>(<span class="nm">id</span>) <span class="kw">ON DELETE CASCADE</span>,
+  <span class="kw">INDEX</span> <span class="nm">idx_processo</span> (<span class="nm">processo_id</span>),
+  <span class="kw">INDEX</span> <span class="nm">idx_cpf_cnpj</span> (<span class="nm">cpf_cnpj</span>)
+);</pre>
+  </div>
+
+  <!-- 2.5 usuarios -->
+  <h3>2.5 &nbsp;usuarios</h3>
+  <p>Perfis de acesso ao sistema. A autenticação ocorre via <strong>LDAP/Active Directory</strong> dos Correios (matrícula + senha). Esta tabela armazena apenas os dados de perfil e controle — as credenciais nunca são armazenadas aqui.</p>
+
+  <table>
+    <thead><tr><th>Perfil</th><th>Acesso</th></tr></thead>
+    <tbody>
+      <tr><td>admin</td><td>Configurações globais, gerência de usuários e parâmetros de integração</td></tr>
+      <tr><td>gestor</td><td>Distribuição de processos, regras de distribuição, relatórios gerenciais</td></tr>
+      <tr><td>advogado</td><td>Sua carteira de processos, movimentações, prazos e anotações</td></tr>
+      <tr><td>visualizador</td><td>Consulta somente-leitura (auditoria, gerência executiva)</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 2.6 advogados -->
+  <h3>2.6 &nbsp;advogados</h3>
+  <p>Dados profissionais dos advogados. Tem relação 1:1 com <code>usuarios</code>. O campo <code>uf_atuacao</code> lista as UFs onde o advogado pode receber processos (ex: <code>'SP,RJ'</code>), permitindo a expansão nacional.</p>
+
+  <!-- 2.7 distribuicoes -->
+  <h3>2.7 &nbsp;distribuicoes — Coração da Rastreabilidade</h3>
+  <p>Registra quem foi responsável por cada processo em cada fase. O histórico é <strong>imutável</strong>: ao trocar o advogado responsável, o registro anterior recebe <code>data_fim</code> e é criado um novo registro ativo.</p>
+
+  <div class="callout">
+    <strong>Regra crítica:</strong> Um processo só pode ter <em>um</em> registro com <code>ativo = 1</code> por vez. A troca de advogado é uma operação atômica: fecha o registro atual e abre um novo — ambos ficam no histórico para sempre.
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span>SQL · distribuicoes</span>
+    </div>
+    <pre><span class="kw">CREATE TABLE</span> <span class="nm">distribuicoes</span> (
+  <span class="nm">id</span>               <span class="ty">BIGINT UNSIGNED</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+  <span class="nm">processo_id</span>      <span class="ty">BIGINT UNSIGNED</span> <span class="kw">NOT NULL</span>,
+  <span class="nm">advogado_id</span>      <span class="ty">INT UNSIGNED</span>    <span class="kw">NOT NULL</span>,
+  <span class="nm">data_inicio</span>      <span class="ty">DATETIME</span>        <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+  <span class="nm">data_fim</span>         <span class="ty">DATETIME</span>        <span class="kw">NULL</span>,        <span class="cm">-- NULL = responsável atual</span>
+  <span class="nm">ativo</span>            <span class="ty">TINYINT</span>(<span class="en">1</span>)      <span class="kw">NOT NULL DEFAULT</span> <span class="en">1</span>,
+  <span class="nm">fase_processual</span>  <span class="ty">VARCHAR</span>(<span class="en">100</span>)    <span class="kw">NULL</span>,        <span class="cm">-- fase no momento da atribuição</span>
+  <span class="nm">motivo</span>           <span class="ty">VARCHAR</span>(<span class="en">300</span>)    <span class="kw">NULL</span>,        <span class="cm">-- ex: "férias anterior"</span>
+  <span class="nm">atribuido_por_id</span> <span class="ty">INT UNSIGNED</span>    <span class="kw">NULL</span>,        <span class="cm">-- gestor que fez a atribuição</span>
+  <span class="nm">created_at</span>       <span class="ty">DATETIME</span>        <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+
+  <span class="kw">FOREIGN KEY</span> (<span class="nm">processo_id</span>)      <span class="kw">REFERENCES</span> <span class="nm">processos</span>(<span class="nm">id</span>),
+  <span class="kw">FOREIGN KEY</span> (<span class="nm">advogado_id</span>)      <span class="kw">REFERENCES</span> <span class="nm">advogados</span>(<span class="nm">id</span>),
+  <span class="kw">FOREIGN KEY</span> (<span class="nm">atribuido_por_id</span>) <span class="kw">REFERENCES</span> <span class="nm">usuarios</span>(<span class="nm">id</span>),
+  <span class="kw">INDEX</span> <span class="nm">idx_processo_ativo</span> (<span class="nm">processo_id</span>, <span class="nm">ativo</span>),
+  <span class="kw">INDEX</span> <span class="nm">idx_advogado</span> (<span class="nm">advogado_id</span>)
+);</pre>
+  </div>
+
+  <!-- 2.8 prazos -->
+  <h3>2.8 &nbsp;prazos</h3>
+  <p>Controle de prazos processuais. Podem ser cadastrados manualmente pelo advogado ou detectados automaticamente via movimentações do CNJ. O sistema emite alertas configuráveis antes do vencimento.</p>
+
+  <!-- 2.9 regras_distribuicao -->
+  <h3>2.9 &nbsp;regras_distribuicao — Distribuição Híbrida</h3>
+  <p>Permite ao gestor configurar critérios automáticos de atribuição por fase processual. Quando um processo chega sem advogado, o sistema aplica a regra correspondente. Se nenhuma regra cobrir, o processo entra na fila manual.</p>
+
+  <div class="rules-grid">
+    <div class="rule-card">
+      <h4>menor_carga</h4>
+      <p>O processo vai para o advogado com menos processos ativos no momento. Garante equilíbrio de trabalho na equipe.</p>
+    </div>
+    <div class="rule-card">
+      <h4>round_robin</h4>
+      <p>Rotatividade sequencial entre os advogados disponíveis. Útil quando a carga é similar entre todos.</p>
+    </div>
+    <div class="rule-card">
+      <h4>por_especialidade</h4>
+      <p>Faz match entre o assunto do processo (código CNJ) e a especialidade cadastrada do advogado.</p>
+    </div>
+    <div class="rule-card">
+      <h4>advogado_fixo</h4>
+      <p>Todos os processos daquela fase vão para um advogado específico. Para casos com exigência pontual.</p>
+    </div>
+  </div>
+
+  <!-- 2.10 importacoes_log -->
+  <h3>2.10 &nbsp;importacoes_log</h3>
+  <p>Registra cada execução de sincronização com o CNJ e cada importação de planilha. Permite auditoria completa do processo de migração e monitoramento da saúde das integrações.</p>
+
+  <!-- 2.11 audit_log -->
+  <h3>2.11 &nbsp;audit_log</h3>
+  <p>Rastreabilidade total de ações sensíveis: redistribuições, alterações de status, mudanças de dados críticos. Armazena o estado anterior e o novo estado (campos <code>dados_antes</code> e <code>dados_depois</code> em JSON) para cada operação auditada.</p>
+
+  <!-- 3. REGRAS DE NEGÓCIO -->
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <h2>Regras de Negócio</h2>
+  </div>
+
+  <table>
+    <thead><tr><th>Regra</th><th>Implementação Técnica</th></tr></thead>
+    <tbody>
+      <tr><td>Um processo tem um único advogado ativo por vez</td><td><code>distribuicoes.ativo = 1</code> com controle na camada de negócio</td></tr>
+      <tr><td>Histórico de distribuições nunca é deletado</td><td>Apenas <code>data_fim</code> é preenchido; inserção de novo registro ativo</td></tr>
+      <tr><td>Movimentações do CNJ não são duplicadas</td><td>Hash SHA-256 com UNIQUE KEY em <code>movimentacoes</code></td></tr>
+      <tr><td>Dados bagunçados são acolhidos, não rejeitados</td><td><code>qualidade_dados</code> + <code>status = 'pendente_revisao'</code></td></tr>
+      <tr><td>Toda ação sensível é auditada</td><td><code>audit_log</code> via Model base do CodeIgniter 4</td></tr>
+      <tr><td>Distribuição automática com fallback manual</td><td><code>regras_distribuicao</code> + fila de pendentes no painel do gestor</td></tr>
+      <tr><td>Credenciais jamais armazenadas no sistema</td><td>Autenticação 100% via LDAP/AD dos Correios</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 4. MIGRAÇÃO -->
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <h2>Estratégia de Migração do Passivo</h2>
+  </div>
+
+  <p>Para o passivo atual (milhares de processos em planilhas desorganizadas), a estratégia é <strong>acolher tudo primeiro, corrigir progressivamente</strong>:</p>
+
+  <div class="phases">
+    <div class="phase">
+      <span class="num">1</span>
+      <span class="label">Ingestão Bruta</span>
+      <span class="desc">Importar tudo da planilha, mesmo incompleto. Status: <code>pendente_revisao</code></span>
+    </div>
+    <div class="phase">
+      <span class="num">2</span>
+      <span class="label">Enriquecimento CNJ</span>
+      <span class="desc">Sistema consulta o CNJ para complementar dados importados automaticamente</span>
+    </div>
+    <div class="phase">
+      <span class="num">3</span>
+      <span class="label">Revisão Humana</span>
+      <span class="desc">Gestores revisam registros ainda inconsistentes via interface do sistema</span>
+    </div>
+    <div class="phase">
+      <span class="num">4</span>
+      <span class="label">Consolidação</span>
+      <span class="desc">Registros validados: <code>qualidade_dados = 'ok'</code></span>
+    </div>
+  </div>
+
+  <!-- 5. STACK -->
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <h2>Stack Tecnológica</h2>
+  </div>
+
+  <table>
+    <thead><tr><th>Componente</th><th>Tecnologia</th><th>Justificativa</th></tr></thead>
+    <tbody>
+      <tr><td>framework_backend</td><td>PHP 8.x · CodeIgniter 4</td><td>MVC, leve, suportado pela infra dos Correios</td></tr>
+      <tr><td>banco_de_dados</td><td>MySQL 8.x</td><td>Transações ACID, JSON nativo, já disponível</td></tr>
+      <tr><td>autenticacao</td><td>LDAP · Active Directory</td><td>Integrado à rede interna dos Correios</td></tr>
+      <tr><td>integracao_cnj</td><td>API DataJud (REST/JSON)</td><td>Pública, gratuita para órgãos e empresas</td></tr>
+      <tr><td>agendamento</td><td>Cron Jobs · Servidor</td><td>Atualização diária automática dos processos</td></tr>
+      <tr><td>servidor</td><td>Apache · XAMPP → Corporativo</td><td>Desenvolvimento local → migração para produção</td></tr>
+    </tbody>
+  </table>
+
+  <!-- FOOTER -->
+  <div class="page-footer">
+    <span>ADV · Sistema de Gestão de Processos Jurídicos — Empresa Brasileira de Correios e Telégrafos</span>
+    <span>Versão 1.0 · Junho de 2026 · Confidencial</span>
+  </div>
+
+</div><!-- /container -->
+</body>
+</html>

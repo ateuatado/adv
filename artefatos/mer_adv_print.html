@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADV — MER para Impressão</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --yellow: #F5C518;
+      --navy:   #003087;
+      --dark:   #0D1117;
+      --card:   #161B22;
+      --border: #30363D;
+      --text:   #E6EDF3;
+      --muted:  #8B949E;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 28px 16px;
+    }
+
+    /* ── HEADER ─────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--yellow);
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--yellow);
+      letter-spacing: -0.5px;
+    }
+
+    .title-block h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .title-block p {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .meta-item { text-align: right; }
+
+    .meta-item label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .meta-item span {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* ── LEGEND ─────────────────────────────────── */
+    .legend {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .legend-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .legend-group { display: flex; gap: 12px; align-items: center; }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .sep { width: 1px; height: 18px; background: var(--border); }
+
+    /* ── DIAGRAM AREA ────────────────────────────── */
+    .diagram-wrap {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 16px;
+      min-height: 0;
+    }
+
+    .mermaid {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mermaid svg { max-width: 100%; max-height: 100%; }
+
+    /* ── FOOTER ─────────────────────────────────── */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .footer span { font-size: 9px; color: var(--muted); letter-spacing: 0.5px; }
+
+    .footer .version {
+      background: rgba(245,197,24,0.1);
+      border: 1px solid rgba(245,197,24,0.25);
+      color: var(--yellow);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── PRINT ───────────────────────────────────── */
+    @page {
+      size: A4 landscape;
+      margin: 10mm 12mm;
+    }
+
+    @media print {
+      html, body { background: #0D1117; }
+      .diagram-wrap { background: #161B22; border-color: #30363D; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">ADV</div>
+      <div style="width:1px;height:36px;background:var(--border)"></div>
+      <div class="title-block">
+        <h1>Modelo Entidade-Relacionamento (MER)</h1>
+        <p>Sistema de Gestão de Processos Jurídicos — Empresa Brasileira de Correios e Telégrafos</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="meta-item">
+        <label>Versão</label>
+        <span>1.0 Provisório</span>
+      </div>
+      <div class="meta-item">
+        <label>Data</label>
+        <span>Junho de 2026</span>
+      </div>
+      <div class="meta-item">
+        <label>Entidades</label>
+        <span>11 tabelas</span>
+      </div>
+      <div class="meta-item">
+        <label>Status</label>
+        <span style="color:#D29922;font-weight:600;">Aguard. validação</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGENDA -->
+  <div class="legend">
+    <span class="legend-label">Legenda:</span>
+    <div class="legend-group">
+      <div class="legend-item"><div class="legend-dot" style="background:#F5C518"></div> PK — Chave Primária</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#58A6FF"></div> FK — Chave Estrangeira</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#3FB950"></div> UK — Valor Único</div>
+    </div>
+    <div class="sep"></div>
+    <span class="legend-label">Grupos:</span>
+    <div class="legend-group">
+      <div class="legend-item"><div class="legend-dot" style="background:#58A6FF"></div> Processo (CNJ)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#3FB950"></div> Pessoas / Equipe</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#D29922"></div> Configuração</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#8B949E"></div> Auditoria / Logs</div>
+    </div>
+    <div class="sep"></div>
+    <div class="legend-group">
+      <div class="legend-item" style="font-size:10px;color:#8B949E;font-style:italic;">||--o{ = 1 para muitos</div>
+      <div class="legend-item" style="font-size:10px;color:#8B949E;font-style:italic;">||--|| = 1 para 1</div>
+      <div class="legend-item" style="font-size:10px;color:#8B949E;font-style:italic;">|o--o{ = 0 ou muitos</div>
+    </div>
+  </div>
+
+  <!-- DIAGRAMA -->
+  <div class="diagram-wrap">
+    <div class="mermaid">
+erDiagram
+
+    TRIBUNAIS {
+        int         id              PK
+        varchar     sigla           UK
+        varchar     nome
+        enum        tipo
+        char        uf
+        tinyint     ativo
+    }
+
+    PROCESSOS {
+        bigint      id                       PK
+        varchar     numero_processo          UK
+        varchar     numero_processo_legado
+        int         tribunal_id              FK
+        varchar     vara_orgao
+        varchar     comarca
+        char        uf
+        varchar     classe_judicial
+        varchar     assunto_principal
+        decimal     valor_causa
+        date        data_distribuicao
+        date        data_ultima_movimentacao
+        datetime    data_ultima_sync_cnj
+        varchar     fase_atual
+        enum        status
+        json        dados_raw_cnj
+        enum        qualidade_dados
+    }
+
+    MOVIMENTACOES {
+        bigint      id                   PK
+        bigint      processo_id          FK
+        varchar     codigo_movimentacao
+        varchar     tipo_movimentacao
+        text        descricao
+        datetime    data_movimentacao
+        varchar     hash_movimentacao    UK
+    }
+
+    PARTES {
+        bigint      id           PK
+        bigint      processo_id  FK
+        enum        tipo
+        varchar     nome
+        varchar     cpf_cnpj
+        enum        polo
+        tinyint     e_correios
+    }
+
+    USUARIOS {
+        int         id           PK
+        varchar     matricula    UK
+        varchar     nome
+        varchar     email
+        enum        perfil
+        tinyint     ativo
+        datetime    ultimo_acesso
+    }
+
+    ADVOGADOS {
+        int         id           PK
+        int         usuario_id   FK
+        varchar     oab_numero
+        char        oab_uf
+        varchar     especialidades
+        varchar     uf_atuacao
+        tinyint     ativo
+    }
+
+    DISTRIBUICOES {
+        bigint      id                  PK
+        bigint      processo_id         FK
+        int         advogado_id         FK
+        datetime    data_inicio
+        datetime    data_fim
+        tinyint     ativo
+        varchar     fase_processual
+        varchar     motivo
+        int         atribuido_por_id    FK
+    }
+
+    PRAZOS {
+        bigint      id               PK
+        bigint      processo_id      FK
+        int         advogado_id      FK
+        varchar     tipo
+        enum        origem
+        date        data_vencimento
+        datetime    data_conclusao
+        enum        status
+        tinyint     alerta_enviado
+    }
+
+    REGRAS_DISTRIBUICAO {
+        int         id                   PK
+        varchar     fase_processual
+        tinyint     ativo
+        int         prioridade
+        enum        criterio
+        int         carga_maxima
+        int         advogado_fixo_id     FK
+        char        filtrar_uf
+        int         criado_por_id        FK
+    }
+
+    IMPORTACOES_LOG {
+        int         id                PK
+        enum        tipo
+        enum        status
+        int         total_registros
+        int         novos
+        int         erros
+        json        detalhes_erros
+        int         executado_por_id  FK
+        datetime    iniciado_em
+        datetime    concluido_em
+    }
+
+    AUDIT_LOG {
+        bigint      id           PK
+        int         usuario_id   FK
+        varchar     matricula
+        varchar     acao
+        varchar     tabela
+        bigint      registro_id
+        json        dados_antes
+        json        dados_depois
+        varchar     ip
+        datetime    created_at
+    }
+
+    TRIBUNAIS           ||--o{    PROCESSOS           : "possui"
+    PROCESSOS           ||--o{    MOVIMENTACOES       : "gera"
+    PROCESSOS           ||--o{    PARTES              : "envolve"
+    PROCESSOS           ||--o{    DISTRIBUICOES       : "distribuido via"
+    PROCESSOS           ||--o{    PRAZOS              : "tem"
+    USUARIOS            ||--||    ADVOGADOS           : "e"
+    ADVOGADOS           ||--o{    DISTRIBUICOES       : "recebe"
+    ADVOGADOS           |o--o{    PRAZOS              : "responsavel"
+    USUARIOS            ||--o{    DISTRIBUICOES       : "atribui"
+    USUARIOS            |o--o{    REGRAS_DISTRIBUICAO : "configura"
+    ADVOGADOS           |o--o{    REGRAS_DISTRIBUICAO : "fixo em"
+    USUARIOS            |o--o{    IMPORTACOES_LOG     : "executa"
+    USUARIOS            |o--o{    AUDIT_LOG           : "gera"
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>Empresa Brasileira de Correios e Telégrafos — Gerência Jurídica</span>
+    <span class="version">v1.0 PROVISÓRIO — Aguardando validação em campo</span>
+    <span>Documento confidencial · ADV · Sistema de Gestão de Processos Jurídicos · Junho de 2026</span>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor:        '#1C2128',
+      primaryTextColor:    '#E6EDF3',
+      primaryBorderColor:  '#30363D',
+      lineColor:           '#58A6FF',
+      secondaryColor:      '#161B22',
+      tertiaryColor:       '#0D1117',
+      edgeLabelBackground:'#0D1117',
+      attributeBackgroundColorEven: '#161B22',
+      attributeBackgroundColorOdd:  '#1C2128',
+      fontFamily: 'Inter, sans-serif',
+      fontSize: '11px',
+    },
+    er: {
+      layoutDirection: 'LR',
+      minEntityWidth:  90,
+      minEntityHeight: 60,
+      entityPadding:   12,
+      useMaxWidth:     true,
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+	"folders": [
+		{
+			"path": ".",
+			"name": "⚖️ ADV — Sistema Jurídico"
+		}
+	],
+	"settings": {
+		"editor.tabSize": 4,
+		"editor.insertSpaces": false,
+		"editor.formatOnSave": true,
+		"files.eol": "\n",
+		"php.validate.executablePath": "C:\\xampp\\php\\php.exe",
+		"files.exclude": {
+			"**/vendor/**": true,
+			"**/.git/**": true,
+			"**/writable/cache/**": true,
+			"**/writable/logs/**": true
+		},
+		"search.exclude": {
+			"**/vendor/**": true,
+			"**/writable/**": true
+		},
+		"emmet.includeLanguages": {
+			"php": "html"
+		}
+	},
+	"extensions": {
+		"recommendations": [
+			"bmewburn.vscode-intelephense-client",
+			"xdebug.php-debug",
+			"onecentlin.laravel-blade",
+			"formulahendry.auto-close-tag",
+			"christian-kohler.path-intellisense"
+		]
+	}
+}
